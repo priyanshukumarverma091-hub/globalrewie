@@ -33,6 +33,7 @@ class BaseConfig:
     SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True, "pool_recycle": 280}
 
     SITE_NAME = "The Global Review"
+    EDITOR_UTC_OFFSET_MINUTES = 330  # dashboard times are entered/shown in IST (UTC+5:30); stored as UTC
     SITE_TAGLINE = "Independent international news and geopolitical analysis"
     SITE_URL = os.environ.get("SITE_URL", "").rstrip("/")
     CONTACT_EMAIL = os.environ.get("CONTACT_EMAIL", "editor@example.com")

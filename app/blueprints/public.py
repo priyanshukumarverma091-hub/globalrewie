@@ -1,3 +1,4 @@
+import re
 from datetime import timedelta
 
 from flask import (Blueprint, Response, abort, current_app, flash, jsonify, redirect,
@@ -169,6 +170,8 @@ def static_page(name):
 
 @bp.route("/uploads/<path:filename>")
 def uploaded_file(filename):
+    if not re.fullmatch(r"[0-9a-f]{20}(-800)?\.jpg", filename):  # only names save_image() creates
+        abort(404)
     resp = send_from_directory(current_app.config["UPLOAD_FOLDER"], filename, max_age=31536000)
     return resp
 

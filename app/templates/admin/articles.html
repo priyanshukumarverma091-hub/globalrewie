@@ -13,13 +13,13 @@
   <button class="btn btn-small" type="submit">Filter</button>
 </form>
 <table class="table">
-  <thead><tr><th>Headline</th><th>Category</th><th>Type</th><th>Status</th><th>Updated (UTC)</th><th>Actions</th></tr></thead>
+  <thead><tr><th>Headline</th><th>Category</th><th>Type</th><th>Status</th><th>Updated (IST)</th><th>Actions</th></tr></thead>
   <tbody>
   {% for a in pg.items %}
   <tr>
     <td><a href="{{ url_for('admin.edit_article', article_id=a.id) }}">{{ a.title }}</a></td>
-    <td>{{ a.category.name if a.category else '-' }}</td><td>{{ a.kind_label }}</td><td>{{ status_pill(a.status) }}</td>
-    <td>{{ a.updated_at|dt('%d %b %Y %H:%M') }}</td>
+    <td>{{ a.category.name if a.category else '-' }}</td><td>{{ a.kind_label }}</td><td>{{ status_pill(a.status, a.is_scheduled) }}</td>
+    <td>{{ a.updated_at|ist('%d %b %Y %H:%M') }}</td>
     <td class="row-actions">
       <a href="{{ url_for('admin.preview_article', article_id=a.id) }}" target="_blank" rel="noopener">Preview</a>
       <form method="post" action="{{ url_for('admin.toggle_article', article_id=a.id) }}">{{ csrf() }}<button class="btn-link" type="submit">{{ 'Unpublish' if a.status == 'published' else 'Publish' }}</button></form>

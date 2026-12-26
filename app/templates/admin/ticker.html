@@ -9,11 +9,11 @@
   <button class="btn btn-small" type="submit">Add to ticker</button>
 </form>
 <table class="table">
-  <thead><tr><th>Headline</th><th>Link</th><th>Status</th><th>Added (UTC)</th><th></th></tr></thead>
+  <thead><tr><th>Headline</th><th>Link</th><th>Status</th><th>Added (IST)</th><th></th></tr></thead>
   <tbody>
   {% for t in items %}
   <tr><td>{{ t.text }}</td><td>{{ t.url or '-' }}</td><td><span class="pill pill-{{ 'published' if t.is_active else 'draft' }}">{{ 'live' if t.is_active else 'hidden' }}</span></td>
-    <td>{{ t.created_at|dt('%d %b %H:%M') }}</td>
+    <td>{{ t.created_at|ist('%d %b %H:%M') }}</td>
     <td class="row-actions">
       <form method="post" action="{{ url_for('admin.ticker_action', item_id=t.id, action='toggle') }}">{{ csrf() }}<button class="btn-link" type="submit">{{ 'Hide' if t.is_active else 'Show' }}</button></form>
       <form method="post" action="{{ url_for('admin.ticker_action', item_id=t.id, action='delete') }}" data-confirm="Remove this ticker item?">{{ csrf() }}<button class="btn-link danger" type="submit">Delete</button></form>

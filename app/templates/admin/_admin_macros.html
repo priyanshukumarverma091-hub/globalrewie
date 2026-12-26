@@ -1,5 +1,5 @@
 {% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
-{% macro status_pill(s) %}<span class="pill pill-{{ s }}">{{ s }}</span>{% endmacro %}
+{% macro status_pill(s, scheduled=False) %}{% if scheduled %}<span class="pill pill-pending" title="Not live yet: publication time (IST) is in the future">scheduled</span>{% else %}<span class="pill pill-{{ s }}">{{ s }}</span>{% endif %}{% endmacro %}
 {% macro pager(pg) %}
 {% if pg.pages > 1 %}<nav class="pager" aria-label="Pagination">
   {% if pg.has_prev %}<a href="{{ page_url(pg.prev_num) }}">&larr; Previous</a>{% endif %}

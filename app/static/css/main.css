@@ -205,3 +205,5 @@ input,select,textarea{font:16px/1.4 var(--sans);padding:11px 12px;border:1px sol
   .ticker-viewport{overflow-x:auto}
 }
 @media print{.site-header,.site-footer,.newsletter,.share,.ticker{display:none}body{background:#fff}}
+
+.topbar-links .dash-link{font-weight:700;color:var(--red,#b3141b)}

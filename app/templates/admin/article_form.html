@@ -3,7 +3,7 @@
 {% block content %}
 {% set collected = (not new) and a.kind == 'collected' %}
 <div class="head-row"><h1>{{ 'New article' if new else 'Edit article' }}</h1>
-  {% if not new %}<div>{{ status_pill(a.status) }} <a class="btn btn-ghost btn-small" href="{{ url_for('admin.preview_article', article_id=a.id) }}" target="_blank" rel="noopener">Preview</a></div>{% endif %}</div>
+  {% if not new %}<div>{{ status_pill(a.status, a.is_scheduled) }} <a class="btn btn-ghost btn-small" href="{{ url_for('admin.preview_article', article_id=a.id) }}" target="_blank" rel="noopener">Preview</a></div>{% endif %}</div>
 {% if errors %}<div class="flash flash-error" role="alert"><strong>Please fix the following:</strong><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
 
 <form method="post" enctype="multipart/form-data" class="editor-form" id="article-form">
@@ -57,7 +57,8 @@
   <aside class="form-side">
     <div class="panel">
       <h2>Publish</h2>
-      <label>Publication date &amp; time <small>(UTC)</small><input type="datetime-local" name="published_at" value="{{ v.published_at }}"></label>
+      <label>Publication date &amp; time <small>(IST, India time)</small><input type="datetime-local" name="published_at" value="{{ v.published_at }}"></label>
+      <p class="muted"><small>Leave empty to go live immediately. Time is in <strong>IST</strong> (India time): a time in the future keeps the article hidden until then.</small></p>
       <p class="actions">
         <button class="btn" type="submit" name="action" value="publish">{{ 'Update & publish' if (not new and a.status == 'published') else 'Publish' }}</button>
         <button class="btn btn-ghost" type="submit" name="action" value="save">Save {{ 'changes' if not new else 'draft' }}</button>

@@ -147,6 +147,11 @@ class Article(db.Model):
         return cls.query.filter(cls.status == "published", cls.published_at <= utcnow())
 
     @property
+    def is_scheduled(self):
+        """Published, but the publication time (UTC) is still in the future, so it is hidden."""
+        return bool(self.status == "published" and self.published_at and self.published_at > utcnow())
+
+    @property
     def is_collected(self):
         return self.kind == "collected"
 

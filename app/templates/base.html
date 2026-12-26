@@ -24,7 +24,7 @@
 <header class="site-header">
   <div class="topbar wrap">
     <span class="today">{{ now|dt('%A, %d %B %Y') }}</span>
-    <span class="topbar-links"><a href="{{ url_for('public.index') }}#newsletter">Newsletter</a> <a href="{{ url_for('public.search') }}">Search</a></span>
+    <span class="topbar-links"><a href="{{ url_for('public.index') }}#newsletter">Newsletter</a> <a href="{{ url_for('public.search') }}">Search</a>{% if current_user.is_authenticated %} <a class="dash-link" href="{{ url_for('admin.dashboard') }}">Dashboard</a>{% endif %}</span>
   </div>
   <div class="masthead wrap">
     <button class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu"><span></span><span></span><span></span></button>
@@ -91,6 +91,7 @@
         <li><a href="{{ url_for('public.static_page', name='contact') }}">Contact</a></li>
         <li><a href="{{ url_for('public.static_page', name='privacy') }}">Privacy Policy</a></li>
         <li><a href="{{ url_for('public.static_page', name='terms') }}">Terms of Use</a></li>
+        <li><a href="{{ url_for('admin.dashboard') }}" rel="nofollow">{{ 'Dashboard' if current_user.is_authenticated else 'Editorial login' }}</a></li>
       </ul>
     </nav>
   </div>

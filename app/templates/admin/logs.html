@@ -3,9 +3,9 @@
 {% block content %}
 <h1>Activity log</h1>
 <table class="table">
-  <thead><tr><th>When (UTC)</th><th>User</th><th>Action</th><th>Target</th><th>IP</th></tr></thead>
+  <thead><tr><th>When (IST)</th><th>User</th><th>Action</th><th>Target</th><th>IP</th></tr></thead>
   <tbody>
-  {% for l in pg.items %}<tr><td>{{ l.created_at|dt('%d %b %Y %H:%M:%S') }}</td><td>{{ l.user.name if l.user else '-' }}</td><td>{{ l.action }}</td><td>{{ l.target }}</td><td>{{ l.ip }}</td></tr>
+  {% for l in pg.items %}<tr><td>{{ l.created_at|ist('%d %b %Y %H:%M:%S') }}</td><td>{{ l.user.name if l.user else '-' }}</td><td>{{ l.action }}</td><td>{{ l.target }}</td><td>{{ l.ip }}</td></tr>
   {% else %}<tr><td colspan="5" class="muted">No activity yet.</td></tr>{% endfor %}
   </tbody>
 </table>

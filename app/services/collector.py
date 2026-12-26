@@ -2,6 +2,7 @@
 for editorial review. Only headline, a short provider summary and the original
 link are stored - full articles are never copied."""
 import logging
+from urllib.parse import urljoin
 
 import requests
 from flask import current_app
@@ -10,6 +11,7 @@ from sqlalchemy.exc import IntegrityError
 from ..extensions import db
 from ..models import Article, Category, Source, utcnow
 from ..textutil import slugify, url_hash
+from ..utils import is_public_url
 from . import feeds
 
 log = logging.getLogger(__name__)
@@ -21,7 +23,22 @@ def _http_get(url, **kwargs):
     cfg = current_app.config
     headers = {"User-Agent": f"{cfg['SITE_NAME'].replace(' ', '')}Bot/1.0 (+{cfg['SITE_URL'] or 'local'})"}
     headers.update(kwargs.pop("headers", {}))
-    resp = requests.get(url, headers=headers, timeout=cfg["FETCH_TIMEOUT"], stream=True, **kwargs)
+    current = url
+    for _ in range(4):  # first request + at most 3 redirects, each hop re-validated (SSRF guard)
+        if not is_public_url(current):
+            raise feeds.FeedError("Blocked: not a public web address.")
+        resp = requests.get(current, headers=headers, timeout=cfg["FETCH_TIMEOUT"], stream=True,
+                            allow_redirects=False, **kwargs)
+        if resp.status_code in (301, 302, 303, 307, 308):
+            location = resp.headers.get("Location")
+            resp.close()
+            if not location:
+                raise feeds.FeedError("Bad redirect.")
+            current, kwargs = urljoin(current, location), {}
+            continue
+        break
+    else:
+        raise feeds.FeedError("Too many redirects.")
     resp.raise_for_status()
     content = resp.raw.read(cfg["FETCH_MAX_BYTES"] + 1, decode_content=True)
     if len(content) > cfg["FETCH_MAX_BYTES"]:

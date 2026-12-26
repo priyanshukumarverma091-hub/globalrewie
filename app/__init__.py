@@ -93,6 +93,11 @@ def _register_hooks(app: Flask):
     def dt_filter(value, fmt="%d %B %Y"):
         return value.strftime(fmt).lstrip("0") if value else ""
 
+    @app.template_filter("ist")
+    def ist_filter(value, fmt="%d %b %Y %H:%M"):
+        from .utils import utc_to_editor
+        return utc_to_editor(value).strftime(fmt).lstrip("0") if value else ""
+
     @app.template_filter("iso")
     def iso_filter(value):
         return value.strftime("%Y-%m-%dT%H:%M:%SZ") if value else ""
@@ -135,8 +140,14 @@ def _register_hooks(app: Flask):
 
     @app.errorhandler(CSRFError)
     def csrf_error(_e):
+        from urllib.parse import urlparse
+
+        from .utils import safe_next_url
         flash("Your session expired or the form was invalid. Please try again.", "error")
-        return redirect(request.referrer or url_for("public.index"))
+        ref = urlparse(request.referrer or "")
+        back = (ref.path + ("?" + ref.query if ref.query else "")) if ref.netloc == request.host else None
+        fallback = url_for("admin.login") if request.blueprint == "admin" else url_for("public.index")
+        return redirect(safe_next_url(back) or fallback)
 
     @app.errorhandler(500)
     def server_error(_e):

@@ -1,8 +1,10 @@
 """App-aware helpers: slugs, uploads, logging, parsing."""
+import ipaddress
 import os
 import re
 import secrets
-from datetime import datetime
+import socket
+from datetime import datetime, timedelta
 from urllib.parse import urlparse
 
 from flask import current_app, request
@@ -110,6 +112,9 @@ def safe_next_url(target: str | None) -> str | None:
     """Only allow same-site relative redirects (open-redirect protection)."""
     if not target:
         return None
+    # Browsers treat "\\" like "/", so "/\\evil.com" would be read as "//evil.com".
+    if "\\" in target or any(ord(c) < 32 for c in target):
+        return None
     p = urlparse(target)
     if p.scheme or p.netloc or not target.startswith("/") or target.startswith("//"):
         return None
@@ -126,3 +131,41 @@ def to_int(value, default=None):
 def is_http_url(value: str) -> bool:
     p = urlparse(value or "")
     return p.scheme in ("http", "https") and bool(p.netloc)
+
+
+def is_public_url(value: str) -> bool:
+    """SSRF guard for URLs the *server* will fetch: http(s) only, and every address
+    the host resolves to must be a public one (no localhost, private ranges,
+    link-local / cloud-metadata addresses)."""
+    p = urlparse(value or "")
+    if p.scheme not in ("http", "https") or not p.hostname:
+        return False
+    try:
+        port = p.port or (443 if p.scheme == "https" else 80)
+        infos = socket.getaddrinfo(p.hostname, port, proto=socket.IPPROTO_TCP)
+    except (socket.gaierror, UnicodeError, ValueError):
+        return False
+    if not infos:
+        return False
+    for info in infos:
+        ip = ipaddress.ip_address(info[4][0].split("%")[0])
+        if ip.version == 6 and ip.ipv4_mapped:
+            ip = ip.ipv4_mapped
+        if not ip.is_global:
+            return False
+    return True
+
+
+def _editor_offset() -> timedelta:
+    from flask import current_app
+    return timedelta(minutes=current_app.config.get("EDITOR_UTC_OFFSET_MINUTES", 330))
+
+
+def editor_to_utc(value):
+    """A time typed in the dashboard (IST) -> UTC for storage."""
+    return value - _editor_offset() if value else value
+
+
+def utc_to_editor(value):
+    """A stored UTC time -> IST for the dashboard."""
+    return value + _editor_offset() if value else value
